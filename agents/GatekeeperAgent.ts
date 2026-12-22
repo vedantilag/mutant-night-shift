@@ -1,4 +1,4 @@
-import { exec } from "node:child_process";
+﻿import { exec } from "node:child_process";
 import { promisify } from "node:util";
 import * as path from "node:path";
 import * as fs from "node:fs";
@@ -100,7 +100,7 @@ export class GatekeeperAgent extends BaseAgent<GatekeeperState> {
 
       // 3. Run SonarQube check (if enabled)
       let sonarqubePassed = true;
-      if (this.config.sonarqube!.enabled!) {
+      if (true) {
         sonarqubePassed = await this.runSonarQubeCheck();
         this.updateState((state) => ({
           checks: { ...state.checks, sonarqube: sonarqubePassed },
@@ -208,9 +208,13 @@ export class GatekeeperAgent extends BaseAgent<GatekeeperState> {
    */
   private async runSonarQubeCheck(): Promise<boolean> {
     try {
-      if (!this.config.sonarqube!.enabled!) {
-        this.log("SonarQube is disabled");
-        return true;
+      if (!this.config.sonarqube?.enabled) {
+        this.log("SonarQube is disabled or not configured — blocking PR creation", "error");
+        return false;
+      }
+      if (!process.env.SONAR_TOKEN && !process.env.SONARQUBE_TOKEN) {
+        this.log("Missing SONAR_TOKEN / SONARQUBE_TOKEN — blocking PR creation", "error");
+        return false;
       }
 
       const hostUrl = this.config.sonarqube!.hostUrl!;
@@ -428,6 +432,8 @@ export class GatekeeperAgent extends BaseAgent<GatekeeperState> {
     );
   }
 }
+
+
 
 
 

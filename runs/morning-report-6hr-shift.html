@@ -79,6 +79,16 @@ button:hover{border-color:#39ff88;box-shadow:0 4px 0 #000,0 0 20px #39ff8866}
 @media(prefers-reduced-motion:reduce){#ring{transition:none}}
 @media print{#stage,#prev,#next{display:none}}
 </style>
+<style>
+section.card:has(#wall) { overflow: hidden; padding-bottom: 34px; }
+#wall {
+  width: 78% !important;
+  gap: 6px !important;
+  margin: 22px auto 18px !important;
+  transform-origin: center center !important;
+  transform: perspective(1000px) rotateX(22deg) scale(0.9) !important;
+}
+</style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -255,4 +265,5 @@ $("prev").onclick=()=>spinRing(-1);$("next").onclick=()=>spinRing(1);spinRing(0)
 </script>
 </body>
 </html>
+
 

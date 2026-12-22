@@ -63,7 +63,7 @@ button:hover{border-color:#39ff88;box-shadow:0 4px 0 #000,0 0 20px #39ff8866}
 @media print{#sky{display:none}h1{background:none;color:#fff}}
 
 #pick{display:flex;gap:10px;flex-wrap:wrap}
-#wall{display:grid;grid-template-columns:repeat(17,1fr);gap:9px;margin:36px 4% 12px;transform:perspective(900px) rotateX(38deg)}
+#wall{display:grid;grid-template-columns:repeat(17,1fr);gap:7px;width:86%;margin:24px auto 28px;transform-origin:center top;transform:perspective(900px) rotateX(26deg) scale(0.95)}
 #wall i{aspect-ratio:1;background:var(--c);border-radius:3px;box-shadow:0 7px 0 color-mix(in srgb,var(--c) 40%,#000),0 0 14px color-mix(in srgb,var(--c) 50%,transparent);transition:transform .5s,opacity .3s;transform:translateY(30px) scale(.2);opacity:0}
 #wall.up i{transform:none;opacity:1}
 #wall.up i:hover{transform:translateY(-10px)}
@@ -255,3 +255,4 @@ $("prev").onclick=()=>spinRing(-1);$("next").onclick=()=>spinRing(1);spinRing(0)
 </script>
 </body>
 </html>
+

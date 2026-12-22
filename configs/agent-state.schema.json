@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "shiftId": {
+      "type": "string",
+      "description": "Unique identifier for this shift/run"
+    },
+    "startTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the shift started"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "running", "completed", "failed", "paused"],
+      "description": "Current shift status"
+    },
+    "lastAgent": {
+      "type": "string",
+      "description": "Last agent to run successfully"
+    },
+    "lastCheckpoint": {
+      "type": "string",
+      "description": "Last completed checkpoint"
+    },
+    "crashResumes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "timestamp": { "type": "string", "format": "date-time" },
+          "resumedFrom": { "type": "string" }
+        },
+        "required": ["timestamp", "resumedFrom"]
+      },
+      "description": "History of crash resumptions"
+    },
+    "statistics": {
+      "type": "object",
+      "properties": {
+        "mutationsTotal": { "type": "number" },
+        "mutationsProcessed": { "type": "number" },
+        "mutationsKilled": { "type": "number" },
+        "mutationsSurvived": { "type": "number" },
+        "prsOpened": { "type": "number" },
+        "skippedBlockers": { "type": "number" }
+      },
+      "required": ["mutationsTotal", "mutationsProcessed", "mutationsKilled", "mutationsSurvived", "prsOpened", "skippedBlockers"]
+    },
+    "scores": {
+      "type": "object",
+      "properties": {
+        "before": { "type": "number" },
+        "after": { "type": "number" }
+      },
+      "required": ["before", "after"]
+    },
+    "agents": {
+      "type": "object",
+      "properties": {
+        "scout": {
+          "type": "object",
+          "properties": {
+            "state": { "type": "string" },
+            "lastModuleProcessed": { "type": "string" },
+            "survivingMutants": {
+              "type": "array",
+              "items": { "type": "object" }
+            }
+          },
+          "required": ["state", "lastModuleProcessed"]
+        },
+        "testSurgeon": {
+          "type": "object",
+          "properties": {
+            "state": { "type": "string" },
+            "currentMutant": { "type": "object" },
+            "retries": { "type": "number" }
+          },
+          "required": ["state", "currentMutant", "retries"]
+        },
+        "gatekeeper": {
+          "type": "object",
+          "properties": {
+            "state": { "type": "string" },
+            "lastFileChecked": { "type": "string" },
+            "prOpened": { "type": "boolean" }
+          },
+          "required": ["state", "lastFileChecked", "prOpened"]
+        }
+      },
+      "required": ["scout", "testSurgeon", "gatekeeper"]
+    }
+  },
+  "required": ["shiftId", "startTime", "status", "statistics", "agents"]
+}

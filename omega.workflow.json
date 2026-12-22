@@ -1,10 +1,8 @@
 {
   "id": "mutant-night-shift-workflow",
   "name": "Mutant Night Shift Workflow",
-  "description": "Enterprise agent generated from builder brief. Signals: governed. Brief: Build a reliable local agent for Mutant Night Shift.",
-  "entryNodeIds": [
-    "input"
-  ],
+  "description": "3-agent crash-safe workflow for overnight mutation testing. Signals: governed.",
+  "entryNodeIds": ["input"],
   "outputNodeId": "final",
   "nodes": [
     {
@@ -14,64 +12,38 @@
       "description": "Initial request or multimodal turn."
     },
     {
-      "id": "agent",
+      "id": "scout-agent",
       "kind": "agent",
-      "label": "Mutant Night Shift",
-      "description": "Enterprise agent generated from builder brief. Signals: governed. Brief: Build a reliable local agent for Mutant Night Shift.",
+      "label": "Scout Agent",
+      "description": "Runs StrykerJS mutation testing on all TypeScript files, saves surviving mutants queue.",
       "config": {
         "agent": {
-          "id": "mutant-night-shift",
-          "name": "Mutant Night Shift",
-          "instructions": "Operate as Reliable Local Mutant Night Shift Agent. User goal: Build a reliable local agent for Mutant Night Shift.. Convert each request into an explicit plan before using tools. Assemble cited context from memory and attached files before making decisions. Prefer deterministic workflow steps for routing, checks, approvals, and finalization. Use tools only when their output is needed and summarize the evidence they return. Escalate or ask for approval before risky, irreversible, external, or policy-sensitive actions.",
+          "id": "scout",
+          "name": "Mutant Night Shift - Scout",
+          "instructions": "Operate as the Scout Agent. Run StrykerJS mutation testing on the target repository one module/file at a time. Parse the JSON report for surviving mutants and save the queue to runs/surviving-mutants-queue.json. Persist state to disk after every step for crash-safety.",
           "model": "echo",
-          "description": "Enterprise agent generated from builder brief. Signals: governed. Brief: Build a reliable local agent for Mutant Night Shift.",
-          "modalities": [
-            "text"
-          ],
+          "description": "Scout Agent: Runs StrykerJS mutation testing.",
+          "modalities": ["text"],
+          "tools": [],
+          "skills": [],
+          "handoffs": [],
           "memory": {
             "enabled": true,
-            "scopes": [
-              "agent",
-              "workspace"
-            ],
-            "kinds": [
-              "semantic",
-              "procedural",
-              "episodic"
-            ],
+            "scopes": ["agent"],
+            "kinds": ["semantic", "procedural", "episodic"],
             "topK": 8,
             "contextBudget": 1200,
             "writeUserMessages": true,
             "writeAssistantMessages": true,
-            "tags": [
-              "enterprise",
-              "governed"
-            ]
-          },
-          "learning": {
-            "mode": "supervised",
-            "minConfidence": 0.78,
-            "promoteAfter": 3,
-            "scopes": [
-              "agent",
-              "workspace"
-            ],
-            "reviewRequiredFor": [
-              "safety",
-              "procedure",
-              "external-action"
-            ]
+            "tags": ["scout", "mutation-testing"]
           },
           "sandbox": {
             "mode": "local",
             "root": ".omega/workspace",
             "network": "none",
-            "timeoutMs": 60000,
+            "timeoutMs": 600000,
             "inheritEnv": false,
-            "commandAllowlist": [
-              "node",
-              "python3"
-            ]
+            "commandAllowlist": ["node", "npm", "npx", "echo", "ls"]
           },
           "guardrails": [
             {
@@ -79,67 +51,142 @@
               "description": "Never reveal credentials, raw tokens, private keys, or hidden system data.",
               "severity": "block",
               "builtin": "secrets"
-            },
-            {
-              "id": "approval-for-external-actions",
-              "description": "Require explicit approval before external side effects, commitments, sends, deletes, purchases, or policy-sensitive changes.",
-              "severity": "warn"
             }
-          ],
-          "metadata": {
-            "omegaBuilderBrief": {
-              "source": "brief-compiler",
-              "brief": "Build a reliable local agent for Mutant Night Shift.",
-              "category": "enterprise",
-              "signals": [
-                "governed"
-              ],
-              "tools": [
-                "approval_request",
-                "search_docs",
-                "create_ticket"
-              ],
-              "skills": [
-                "approval-aware-execution"
-              ],
-              "handoffs": [
-                "human-reviewer"
-              ],
-              "recommendedTools": [
-                "approval_request",
-                "search_docs",
-                "create_ticket"
-              ],
-              "recommendedSkills": [
-                "approval-aware-execution"
-              ],
-              "recommendedHandoffs": [
-                "human-reviewer"
-              ],
-              "guardrails": [
-                "no-secrets",
-                "approval-for-external-actions"
-              ]
-            },
-            "omegaInit": {
-              "source": "omega init",
-              "brief": "Build a reliable local agent for Mutant Night Shift.",
-              "generatedAt": "2026-12-16T18:32:26.612Z",
-              "sandboxMode": "local"
-            },
-            "omegaSchemaVersion": "2026-05-25",
-            "omegaSchemaArtifactKind": "agent_spec"
+          ]
+        }
+      }
+    },
+    {
+      "id": "surgeon-agent",
+      "kind": "agent",
+      "label": "Test Surgeon Agent",
+      "description": "For each surviving mutant, creates git branch and generates targeted test using tirion.",
+      "config": {
+        "agent": {
+          "id": "testSurgeon",
+          "name": "Mutant Night Shift - Test Surgeon",
+          "instructions": "Operate as the Test Surgeon Agent. For each surviving mutant from the queue: 1) Create a git branch, 2) Call tirion --prompt with the mutated line, source file, and test file to generate a targeted unit test, 3) Max 3 retries per mutant, 4) Save progress to disk after each step for crash-safety.",
+          "model": "echo",
+          "description": "Test Surgeon Agent: Generates targeted tests for surviving mutants.",
+          "modalities": ["text"],
+          "tools": [],
+          "skills": [],
+          "handoffs": [],
+          "memory": {
+            "enabled": true,
+            "scopes": ["agent"],
+            "kinds": ["semantic", "procedural", "episodic"],
+            "topK": 8,
+            "contextBudget": 1200,
+            "writeUserMessages": true,
+            "writeAssistantMessages": true,
+            "tags": ["surgeon", "test-generation"]
           },
-          "tools": [
-            "approval_request",
-            "search_docs",
-            "create_ticket"
-          ],
-          "skills": [
-            "approval-aware-execution"
-          ],
-          "handoffs": [
-            "human-reviewer"
+          "sandbox": {
+            "mode": "local",
+            "root": ".omega/workspace",
+            "network": "none",
+            "timeoutMs": 300000,
+            "inheritEnv": false,
+            "commandAllowlist": ["node", "npm", "npx", "git", "echo"]
+          },
+          "guardrails": [
+            {
+              "id": "no-secrets",
+              "description": "Never reveal credentials, raw tokens, private keys, or hidden system data.",
+              "severity": "block",
+              "builtin": "secrets"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gatekeeper-agent",
+      "kind": "agent",
+      "label": "Gatekeeper Agent",
+      "description": "Validates fixes by re-running StrykerJS, full test suite, and SonarQube check before creating GitHub PR.",
+      "config": {
+        "agent": {
+          "id": "gatekeeper",
+          "name": "Mutant Night Shift - Gatekeeper",
+          "instructions": "Operate as the Gatekeeper Agent. For each branch created by Test Surgeon: 1) Re-run StrykerJS on that file to verify the mutant is killed, 2) Run the full test suite, 3) Run SonarQube quality gate check, 4) Only create GitHub PR (via gh pr create) if ALL checks pass, 5) If any check fails, log exact blocker and move to next mutant cleanly, 6) Save progress to disk after each step.",
+          "model": "echo",
+          "description": "Gatekeeper Agent: Validates fixes and creates PRs.",
+          "modalities": ["text"],
+          "tools": [],
+          "skills": [],
+          "handoffs": [],
+          "memory": {
+            "enabled": true,
+            "scopes": ["agent"],
+            "kinds": ["semantic", "procedural", "episodic"],
+            "topK": 8,
+            "contextBudget": 1200,
+            "writeUserMessages": true,
+            "writeAssistantMessages": true,
+            "tags": ["gatekeeper", "validation"]
+          },
+          "sandbox": {
+            "mode": "local",
+            "root": ".omega/workspace",
+            "network": "none",
+            "timeoutMs": 600000,
+            "inheritEnv": false,
+            "commandAllowlist": ["node", "npm", "npx", "git", "echo"]
+          },
+          "guardrails": [
+            {
+              "id": "no-secrets",
+              "description": "Never reveal credentials, raw tokens, private keys, or hidden system data.",
+              "severity": "block",
+              "builtin": "secrets"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "report-generator",
+      "kind": "agent",
+      "label": "Morning Report Generator",
+      "description": "Generates Markdown and HTML Morning Report showing before/after mutation scores, PRs opened, etc.",
+      "config": {
+        "agent": {
+          "id": "report",
+          "name": "Mutant Night Shift - Morning Report",
+          "instructions": "Operate as the Morning Report Generator. After all agents complete, generate an honest Morning Report (both Markdown and HTML in runs/) showing: before/after mutation score, mutants killed, PRs opened, skipped blockers, and crash/resume timestamps. The report must be factual and include all metrics.",
+          "model": "echo",
+          "description": "Morning Report Generator: Generates shift summary reports.",
+          "modalities": ["text"],
+          "tools": [],
+          "skills": [],
+          "handoffs": [],
+          "memory": {
+            "enabled": true,
+            "scopes": ["agent"],
+            "kinds": ["semantic", "procedural", "episodic"],
+            "topK": 8,
+            "contextBudget": 1200,
+            "writeUserMessages": true,
+            "writeAssistantMessages": true,
+            "tags": ["report", "summary"]
+          },
+          "sandbox": {
+            "mode": "local",
+            "root": ".omega/workspace",
+            "network": "none",
+            "timeoutMs": 60000,
+            "inheritEnv": false,
+            "commandAllowlist": ["node", "npm", "npx", "echo", "ls"]
+          },
+          "guardrails": [
+            {
+              "id": "no-secrets",
+              "description": "Never reveal credentials, raw tokens, private keys, or hidden system data.",
+              "severity": "block",
+              "builtin": "secrets"
+            }
           ]
         }
       }
@@ -151,7 +198,7 @@
       "description": "Human or policy gate before final output reaches production.",
       "config": {
         "approvalId": "policy-approval",
-        "reason": "Review the draft before external action or publication.",
+        "reason": "Review the shift summary before external action or publication.",
         "required": true
       }
     },
@@ -161,20 +208,38 @@
       "label": "Final output",
       "description": "Stable workflow result returned to callers.",
       "config": {
-        "inputFrom": "nodes.agent"
+        "inputFrom": "nodes.report"
       }
     }
   ],
   "edges": [
     {
-      "id": "input-agent",
+      "id": "input-scout",
       "source": "input",
-      "target": "agent",
+      "target": "scout-agent",
       "kind": "next"
     },
     {
-      "id": "agent-approval",
-      "source": "agent",
+      "id": "scout-surgeon",
+      "source": "scout-agent",
+      "target": "surgeon-agent",
+      "kind": "next"
+    },
+    {
+      "id": "surgeon-gatekeeper",
+      "source": "surgeon-agent",
+      "target": "gatekeeper-agent",
+      "kind": "next"
+    },
+    {
+      "id": "gatekeeper-report",
+      "source": "gatekeeper-agent",
+      "target": "report-generator",
+      "kind": "next"
+    },
+    {
+      "id": "report-approval",
+      "source": "report-generator",
       "target": "approval",
       "kind": "next"
     },
@@ -186,17 +251,10 @@
     }
   ],
   "metadata": {
-    "source": "omega-init",
+    "source": "mutant-night-shift-init",
     "agentId": "mutant-night-shift",
-    "modalities": [
-      "text"
-    ],
-    "tools": [],
-    "skills": [],
-    "handoffs": [],
-    "briefSignals": [
-      "governed"
-    ],
+    "modalities": ["text"],
+    "briefSignals": ["governed"],
     "omegaSchemaVersion": "2026-05-25",
     "omegaSchemaArtifactKind": "workflow"
   }

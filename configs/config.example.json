@@ -1,0 +1,33 @@
+{
+  "targetRepo": {
+    "path": "/path/to/target/repo",
+    "type": "node-typescript"
+  },
+  "scout": {
+    "strykerJSConfig": "./stryker.conf.js",
+    "modulesPerBatch": 1,
+    "timeoutMinutes": 10
+  },
+  "testSurgeon": {
+    "maxRetries": 3,
+    "branchPrefix": "mutant-fix/",
+    "tirionTimeoutMinutes": 5
+  },
+  "gatekeeper": {
+    "runFullTest": true,
+    "sonarqube": {
+      "enabled": true,
+      "hostUrl": "https://sonarqube.example.com",
+      "projectKey": "example-project",
+      "qualityGateWaitSeconds": 30
+    }
+  },
+  "workflow": {
+    "checkpointInterval": 5,
+    "resumeFromLastCheckpoint": true
+  },
+  "output": {
+    "runsDir": "./runs",
+    "logLevel": "info"
+  }
+}

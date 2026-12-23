@@ -1,4 +1,4 @@
-﻿import * as fs from "node:fs";
+import * as fs from "node:fs";
 import * as path from "node:path";
 
 interface PassSummary {
@@ -30,13 +30,27 @@ const agentLog = fs.existsSync(path.join(runsDir, "log.txt"))
 const logEntries = agentLog
   .split(/\r?\n/)
   .map((line) => {
-    const m = line.match(/^\[([^\]]+)\]\s*(.*)$/);
+    const closeIdx = line.startsWith("[") ? line.indexOf("]") : -1; const m = closeIdx > 1 ? [line, line.slice(1, closeIdx), line.slice(closeIdx + 1).trimStart()] : null;
     return m ? { ts: new Date(m[1]).getTime(), rawTs: m[1], text: m[2] } : null;
   })
   .filter((e): e is { ts: number; rawTs: string; text: string } => Boolean(e && !Number.isNaN(e.ts)));
 
-const passStarts = [...shiftLog.matchAll(/\[([^\]]+)\] \[NIGHT-SHIFT\] --- Starting Pass #(\d+) ---/g)];
-const passEnds = [...shiftLog.matchAll(/\[([^\]]+)\] \[NIGHT-SHIFT\] --- Completed Pass #(\d+) ---/g)];
+function parseShiftMarkers(log: string, label: string): [string, string, string][] {
+  const marker = `] [NIGHT-SHIFT] --- ${label} Pass #`;
+  const results: [string, string, string][] = [];
+  for (const line of log.split(/\r?\n/)) {
+    const mIdx = line.indexOf(marker);
+    const oIdx = mIdx > 1 ? line.lastIndexOf("[", mIdx) : -1;
+    if (oIdx === -1 || mIdx <= oIdx + 1) continue;
+    const rest = line.slice(mIdx + marker.length);
+    const eIdx = rest.indexOf(" ---");
+    const passNum = eIdx > 0 ? rest.slice(0, eIdx) : "";
+    if (/^\d+$/.test(passNum)) results.push([line, line.slice(oIdx + 1, mIdx), passNum]);
+  }
+  return results;
+}
+const passStarts = parseShiftMarkers(shiftLog, "Starting");
+const passEnds = parseShiftMarkers(shiftLog, "Completed");
 
 // Auto-detect IST (+5:30) vs UTC offset between night-shift-6hr.log and log.txt
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
@@ -90,7 +104,7 @@ for (const entry of shiftEntries) {
     fileCounts[cur.file] = (fileCounts[cur.file] || 0) + 1;
     continue;
   }
-  const d = entry.text.match(/tirion completed:\s*(.+)$/);
+  const doneIdx = entry.text.indexOf("tirion completed:"); const doneText = doneIdx !== -1 ? entry.text.slice(doneIdx + 17).trim() : ""; const d = doneText ? [entry.text, doneText] : null;
   if (d && cur) {
     surgeonLogs.push({ ...cur, summary: d[1].trim() });
     cur = null;
